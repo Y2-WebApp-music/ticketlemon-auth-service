@@ -1,6 +1,6 @@
 services:
   auth-service:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile
     container_name: ticketlemon-auth-service
