@@ -15,6 +15,6 @@ export class AuthService {
     }
 
     async deleteById(id: string) {
-        return prisma.user_Auth.delete({ where: { id } });
+        return prisma.user_Auth.delete({ where: { user_id: id } });
     }
 }
