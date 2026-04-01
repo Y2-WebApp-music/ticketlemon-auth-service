@@ -1,9 +1,8 @@
 import { t } from "elysia";
 
-export const UserAuthSchema = t.Object({
+export const UserAuthDTO = t.Object({
   user_id: t.String(),
   email: t.String(),
   password: t.String(),
 });
-
-export type UserAuth = typeof UserAuthSchema.static;
+export type UserAuthDTO = typeof UserAuthDTO.static;

@@ -1,13 +1,17 @@
 import { prisma } from "../../lib/db";
-import { UserAuth } from "./auth.model";
+import { UserAuthDTO } from "./auth.model";
 
 export class AuthService {
-  async signUp(data: UserAuth) {
+  async signUp(data: UserAuthDTO) {
     return prisma.user_Auth.create({ data });
   }
 
-  async findEmail(email: string) {
+  async findByEmail(email: string) {
     return prisma.user_Auth.findUnique({ where: { email } });
+  }
+
+  async findByUserId(id: string) {
+    return prisma.user_Auth.findUnique({ where: { user_id: id } });
   }
 
   async getAll() {
