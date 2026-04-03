@@ -10,7 +10,7 @@
   "dependencies": {
     "@elysiajs/jwt": "^1.4.1",
     "@prisma/adapter-pg": "^7.5.0",
-    "@prisma/client": "^7.5.0",
+    "@prisma/client": "^7.6.0",
     "@types/bcrypt": "^6.0.0",
     "bcrypt": "^6.0.0",
     "elysia": "latest"
@@ -18,7 +18,7 @@
   "devDependencies": {
     "bun-types": "latest",
     "prettier": "^3.8.1",
-    "prisma": "^7.5.0"
+    "prisma": "^7.6.0"
   },
   "module": "src/index.js"
 }
