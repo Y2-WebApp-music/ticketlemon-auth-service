@@ -1,8 +1,8 @@
 import { prisma } from "../../lib/db";
-import { UserAuthDTO } from "./auth.model";
+import { UserAuthSchema } from "./auth.model";
 
 export class AuthService {
-  async signUp(data: UserAuthDTO) {
+  async signUp(data: UserAuthSchema) {
     return prisma.user_Auth.create({ data });
   }
 

@@ -2,7 +2,7 @@ import { Elysia } from "elysia";
 import { jwt } from "@elysiajs/jwt";
 import { hashPassword, comparePassword } from "../../lib/passwordManager";
 import { AuthService } from "./auth.service";
-import { UserAuthDTO } from './auth.model';
+import { UserAuthSchema } from './auth.model';
 import { HttpStatus } from "../../types/http";
 
 const service = new AuthService();
@@ -45,7 +45,7 @@ export const authController = new Elysia({ prefix: "/auth" })
       console.error(error);
       return status(HttpStatus.INTERNAL_SERVER_ERROR);
     }
-  }, { body: UserAuthDTO })
+  }, { body: UserAuthSchema })
 
   .post("/login", async ({ body, jwt, cookie: { token }, status }) => {
     try {
@@ -80,7 +80,7 @@ export const authController = new Elysia({ prefix: "/auth" })
       console.error(error);
       return status(HttpStatus.INTERNAL_SERVER_ERROR);
     }
-  }, { body: UserAuthDTO })
+  }, { body: UserAuthSchema })
 
   .get("/", async () => {
     try {
