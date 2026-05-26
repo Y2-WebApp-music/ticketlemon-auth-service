@@ -2,85 +2,88 @@ import { Elysia } from "elysia";
 import { jwt } from "@elysiajs/jwt";
 import { hashPassword, comparePassword } from "../../lib/passwordManager";
 import { AuthService } from "./auth.service";
-import { UserAuthSchema } from './auth.model';
+import { UserAuthSchema, LoginRequest } from "./auth.model";
 import { HttpStatus } from "../../types/http";
 
 const service = new AuthService();
 
 export const authController = new Elysia({ prefix: "/auth" })
-  .use(jwt({
-    name: "jwt",
-    secret: String(process.env.JWT_SECRET),
-    exp: "1d",
-  }))
-  .post("/signup", async ({ body, status }) => {
-    try {
-      const existingEmail = await service.findByEmail(body.email);
-      if (existingEmail) {
-        return status(
-          HttpStatus.UNAUTHORIZED,
-          { message: "Email already exists" }
-        );
+  .use(
+    jwt({
+      name: "jwt",
+      secret: String(process.env.JWT_SECRET),
+      exp: "1d",
+    }),
+  )
+  .post(
+    "/signup",
+    async ({ body, status }) => {
+      try {
+        const existingEmail = await service.findByEmail(body.email);
+        if (existingEmail) {
+          return status(HttpStatus.UNAUTHORIZED, {
+            message: "Email already exists",
+          });
+        }
+
+        const existingUserId = await service.findByUserId(body.user_id);
+        if (existingUserId) {
+          return status(HttpStatus.UNAUTHORIZED, {
+            message: "User ID already exists",
+          });
+        }
+
+        const hash = await hashPassword(body.password);
+
+        const user_data = {
+          user_id: body.user_id,
+          email: body.email,
+          password: hash,
+        };
+
+        const user = await service.signUp(user_data);
+        return status(HttpStatus.CREATED, user);
+      } catch (error) {
+        console.error(error);
+        return status(HttpStatus.INTERNAL_SERVER_ERROR);
       }
+    },
+    { body: UserAuthSchema },
+  )
 
-      const existingUserId = await service.findByUserId(body.user_id);
-      if (existingUserId) {
-        return status(
-          HttpStatus.UNAUTHORIZED,
-          { message: "User ID already exists" }
-        );
+  .post(
+    "/login",
+    async ({ body, jwt, cookie: { token }, status }) => {
+      try {
+        const user = await service.findByEmail(body.email);
+        if (!user) {
+          return status(HttpStatus.NOT_FOUND, { message: "User not found" });
+        }
+        const isMatch = await comparePassword(body.password, user.password);
+        if (!isMatch) {
+          return status(HttpStatus.UNAUTHORIZED, {
+            message: "Invalid email or password",
+          });
+        }
+
+        token.set({
+          value: await jwt.sign({
+            email: user.email,
+          }),
+          httpOnly: true,
+        });
+
+        return status(HttpStatus.OK, {
+          token: token.value,
+          user,
+        });
+      } catch (error) {
+        console.error(error);
+        return status(HttpStatus.INTERNAL_SERVER_ERROR);
       }
-
-      const hash = await hashPassword(body.password);
-
-      const user_data = {
-        user_id: body.user_id,
-        email: body.email,
-        password: hash,
-      };
-
-      const user = await service.signUp(user_data);
-      return status(HttpStatus.CREATED, user);
-    } catch (error) {
-      console.error(error);
-      return status(HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-  }, { body: UserAuthSchema })
-
-  .post("/login", async ({ body, jwt, cookie: { token }, status }) => {
-    try {
-      const user = await service.findByEmail(body.email);
-      if (!user) {
-        return status(
-          HttpStatus.NOT_FOUND,
-          { message: "User not found" }
-        );
-      }
-      const isMatch = await comparePassword(body.password, user.password);
-      if (!isMatch) {
-        return status(
-          HttpStatus.UNAUTHORIZED,
-          { message: "Invalid email or password" }
-        );
-      }
-
-      token.set({
-        value: await jwt.sign({
-          user_id: user.user_id,
-          email: user.email,
-        }),
-        httpOnly: true,
-      });
-
-      return status(HttpStatus.OK, {
-        token: token.value,
-        user,
-      });
-    } catch (error) {
-      console.error(error);
-      return status(HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-  }, { body: UserAuthSchema })
+    },
+    { body: LoginRequest },
+  )
 
   .get("/", async () => {
     try {
@@ -95,10 +98,7 @@ export const authController = new Elysia({ prefix: "/auth" })
     try {
       const user = await service.findByUserId(id);
       if (!user) {
-        return status(
-          HttpStatus.NOT_FOUND,
-          { message: "User not found" }
-        );
+        return status(HttpStatus.NOT_FOUND, { message: "User not found" });
       }
 
       const deletedUser = await service.deleteById(id);
@@ -111,4 +111,4 @@ export const authController = new Elysia({ prefix: "/auth" })
       console.error(error);
       return status(HttpStatus.INTERNAL_SERVER_ERROR);
     }
-  })
+  });
