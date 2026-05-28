@@ -66,6 +66,19 @@ export const authController = new Elysia({ prefix: "/auth" })
           });
         }
 
+        const userServiceUrl =
+          process.env.USER_SERVICE_URL ?? "http://ticketlemon-user-service:8002";
+        let org_name: string | null = null;
+        try {
+          const res = await fetch(`${userServiceUrl}/user/${user.user_id}`);
+          if (res.ok) {
+            const profile = (await res.json()) as { org_name?: string | null };
+            org_name = profile.org_name ?? null;
+          }
+        } catch (error) {
+          console.error("Failed to fetch user profile from user-service", error);
+        }
+
         token.set({
           value: await jwt.sign({
             email: user.email,
@@ -73,9 +86,11 @@ export const authController = new Elysia({ prefix: "/auth" })
           httpOnly: true,
         });
 
+        const { password: _password, ...safeUser } = user;
         return status(HttpStatus.OK, {
           token: token.value,
-          user,
+          org_name,
+          user: { ...safeUser, org_name },
         });
       } catch (error) {
         console.error(error);
