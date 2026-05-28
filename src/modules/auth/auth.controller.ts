@@ -111,4 +111,14 @@ export const authController = new Elysia({ prefix: "/auth" })
       console.error(error);
       return status(HttpStatus.INTERNAL_SERVER_ERROR);
     }
+  })
+
+  .post("/logout", async ({ cookie: { token }, status }) => {
+    try {
+      token.set({ value: "", maxAge: 0 });
+      return status(HttpStatus.OK, { message: "Logout successful" });
+    } catch (error) {
+      console.error(error);
+      return status(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
   });
